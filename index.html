@@ -419,22 +419,57 @@ if(!currentUser){notify('Sign in first 🔐');return;}
 let name=document.getElementById('name').value.trim()||'Commander';
 let bio=document.getElementById('bio').value.trim();
 document.getElementById('displayName').textContent=name;
-document.getElementByIdssage)});
-}
-auth.onAuthStateChanged(function(user){
-currentUser=user;
-document.getElementById('authGate').style.display=user?'none':'flex';
-if(!user)return;
-loadPosts();
-loadFriends();
-db.collection('users').doc(user.uid).get().then(function(saved){
-if(htmlsaved.exists){
-var p=saved.data();
-if(p.name)document.getElementById('displayName').textContent=p.name;
-if(p.bio)document.getElementById('displayBio').textContent=p.bio;
-if(p.photo){,
+document.getElementById('displayBio').textContent=bio;
+try{
+await db.collection('users').doc(currentUser.uid).set({name:name,bio:bio,email:currentUser.email},{merge:true});
+notify('Profile saved 🪐');
+}catch(e){notify(e.message);}
+};
+function clean(t){let d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
+window.createPost=async function(){
+let input=document.getElementById('postText');
+let text=input.value.trim();
+if(!currentUser){notify('Sign in first 🔐');return;}
+if(!text){notify('Write something first ✍️');return;}
+try{
+await db.collection('posts').add({
+text:text,
+name:document.getElementById('displayName').textContent,
+photo:myPhoto||'',
 uid:currentUser.uid,
 createdAt:firebase.firestore.FieldValue.serverTimestamp()
-}).then(function(){
-input.('dis>
+});
+input.value='';
+notify('Post published 🚀');
+}catch(e){notify(e.message);}
+};
+function loadPosts(){
+if(stopPosts)stopPosts();
+stopPosts=db.collection('posts').orderBy('createdAt','desc').onSnapshot(function(snap){
+let feed=document.getElementById('feed');
+feed.innerHTML='';
+snap.forEach(function(item){
+let p=item.data();
+if(blocked.includes(p.uid))return;
+let card=document.createElement('div');
+card.className='card';
+card.innerHTML='<div class="postHead">'+avatarHTML(p.photo)+'<div><b>'+clean(p.name||'Commander')+'</b><br><small>Nova Orbit • 🌍</small></div></div><p>'+clean(p.text)+'</p><div class="postBtns"><button onclick="like(this)">👍 Like <span>0</span></button><button onclick="notify(\'Comment below 💬\')">💬 Comment</button><button onclick="reportPost(\''+item.id+'\',\''+p.uid+'\')">🚩 Report</button><button onclick="blockUser(\''+p.uid+'\')">🚫 Block</button></div><input class="commentInput" placeholder="Write a comment..." onkeydown="comment(event,this)"><div></div>';
+feed.appendChild(card);
+});
+},function(e){notify(e.message);});
+}
+function loadUsers(){
+db.collection('users').onSnapshot(function(snap){
+let box=document.getElementById('friendsList');
+box.innerHTML='';
+snap.forEach(function(item){
+if(currentUser&&item.id===currentUser.uid)return;
+let p=item.data();
+box.innerHTML+='<div class="postHead" style="margin:12px 0">'+avatarHTML(p.photo)+'<div><b>'+clean(p.name||'Commander')+'</b><br><small>'+clean(p.bio||'')+'</small></div></div>';
+});
+if(!box.innerHTML)box.innerHTML='<p>No friends yet. Invite someone 🚀</p>';
+});
+}
+</script>
+</body>
 </html>
