@@ -471,5 +471,37 @@ if(!box.innerHTML)box.innerHTML='<p>No friends yet. Invite someone 🚀</p>';
 });
 }
 </script>
+  <button onclick="openSearch()" style="position:fixed;top:12px;right:12px;z-index:9999;background:#7c3aed;color:white;border:0;border-radius:50%;width:48px;height:48px;font-size:22px">🔍</button>
+
+<div id="searchPage" style="display:none;position:fixed;inset:0;background:#0f0f1a;color:white;z-index:10000;padding:16px;overflow:auto;font-family:sans-serif">
+  <button onclick="document.getElementById('searchPage').style.display='none'" style="background:none;border:0;color:white;font-size:26px">←</button>
+  <h2>Search Nova Orbit</h2>
+  <input id="searchInput" placeholder="Search people, posts, pictures..." style="width:100%;padding:14px;border-radius:12px;border:0;font-size:16px;box-sizing:border-box">
+  <button onclick="doSearch()" style="width:100%;padding:14px;margin-top:10px;border:0;border-radius:12px;background:#7c3aed;color:white;font-size:16px">Search</button>
+  <div id="searchResults" style="margin-top:16px"></div>
+</div>
+
+<script>
+function openSearch(){document.getElementById('searchPage').style.display='block'}
+async function doSearch(){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  const box=document.getElementById('searchResults');
+  if(!q){box.innerHTML='Type something first';return}
+  box.innerHTML='Searching...';
+  let html='';
+  try{
+    const users=await db.collection('users').get();
+    users.forEach(d=>{const u=d.data();const name=(u.name||u.username||u.displayName||'');
+      if(name.toLowerCase().includes(q)) html+=`<div style="background:#1e1e2e;padding:12px;border-radius:12px;margin:8px 0">👤 <b>${name}</b></div>`});
+    const posts=await db.collection('posts').get();
+    posts.forEach(d=>{const p=d.data();const text=(p.text||p.caption||p.content||'');
+      const img=p.image||p.imageUrl||p.photo||p.photoURL||'';
+      if(text.toLowerCase().includes(q)||img) {
+        if(text.toLowerCase().includes(q)) html+=`<div style="background:#1e1e2e;padding:12px;border-radius:12px;margin:8px 0">${img?`<img src="${img}" style="width:100%;border-radius:10px">`:''}<p>${text}</p></div>`;
+      }});
+    box.innerHTML=html||'No results found';
+  }catch(e){box.innerHTML='Search error: '+e.message}
+}
+</script>
 </body>
 </html>
