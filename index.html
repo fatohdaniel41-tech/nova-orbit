@@ -18,7 +18,9 @@ input,textarea{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1p
 .btn{width:100%;padding:14px;border:0;border-radius:12px;background:#7c3aed;color:white;font-size:16px;font-weight:bold;margin:7px 0}
 .btn2{background:#1e293b}
 #stories{display:flex;gap:12px;overflow-x:auto;padding:5px 0}
-.storyCard{min-width:105px;height:165px;background:linear-gradient(#312e81,#7c3aed);border-radius:18px;padding:10px}
+.storyCard{min-width:105px;height:165px;background:linear-gradient(#312e81,#7c3aed);border-radius:18px;padding:10px;position:relative;overflow:hidden}
+.storyCard .storyImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.storyCard .storyInfo{position:relative;z-index:2;text-shadow:0 1px 4px black}
 .mini{width:42px;height:42px;background:#111827;border:3px solid #8b5cf6;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
 .mini img{width:100%;height:100%;object-fit:cover}
 .big{font-size:48px;text-align:center;margin-top:18px}
@@ -26,16 +28,19 @@ input,textarea{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1p
 .postHead{display:flex;gap:10px;align-items:center}
 .avatar{width:48px;height:48px;border-radius:50%;background:#312e81;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex-shrink:0}
 .avatar img{width:100%;height:100%;object-fit:cover}
+.postImg{width:100%;border-radius:14px;margin-top:10px;display:block}
+#postPreview,#itemPreview{display:none;width:100%;border-radius:14px;margin-top:8px}
 .postBtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
 .postBtns button{flex:1;padding:11px;border:0;border-radius:10px;background:#1e293b;color:white}
 nav{position:fixed;bottom:0;left:0;right:0;background:#0b1026;display:flex;z-index:10;border-top:1px solid #26324d}
 nav button{flex:1;background:none;border:0;color:white;padding:9px 2px;font-size:12px}
 #toast{display:none;position:fixed;top:75px;left:15px;right:15px;background:#7c3aed;padding:14px;border-radius:14px;z-index:30;text-align:center;font-weight:bold}
-#viewer{display:none;position:fixed;inset:0;background:black;z-index:40;align-items:center;justify-content:center;text-align:center;font-size:32px;padding:25px}
+#viewer{display:none;position:fixed;inset:0;background:black;z-index:40;align-items:center;justify-content:center;text-align:center;font-size:24px;padding:25px;flex-direction:column}
+#viewer img{max-width:100%;max-height:80vh;border-radius:16px}
 #authGate{position:fixed;inset:0;background:#050816;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
 .gateBox{width:100%;max-width:430px;background:#111827;border-radius:22px;padding:24px;text-align:center}
 #gateStatus{color:#c4b5fd;min-height:24px}
-.msg{background:#1e293b;padding:12px;border-radius:15px;margin:9px 0;max-width:85%}
+.msg{background:#1e293b;padding:12px;border-radius:15px;margin:9px 0;max-width:85%;word-break:break-word}
 .msg.me{background:#7c3aed;margin-left:auto}
 .reelWrap{position:relative;background:black;border-radius:18px;overflow:hidden;margin-top:14px}
 .reelWrap video{width:100%;height:72vh;object-fit:cover;display:block}
@@ -52,6 +57,7 @@ audio{width:100%}
 <header><div class="logo">🪐 Nova Orbit</div><button id="bell">🔔<span id="dot">1</span></button></header>
 <div id="toast"></div>
 <div id="viewer" onclick="this.style.display='none'"></div>
+<input type="file" id="storyFile" accept="image/*" style="display:none" onchange="uploadStory(event)">
 <div id="authGate"><div class="gateBox">
 <h1>🪐 Nova Orbit</h1><p>Sign in to enter your orbit</p>
 <input id="gateEmail" type="email" placeholder="Email">
@@ -63,40 +69,40 @@ audio{width:100%}
 <p><small>By creating account you accept Terms and Privacy Policy. No nudity, abuse, scam or spam.</small></p>
 <p id="gateStatus">Loading...</p>
 </div></div>
-
 <main id="home" class="page active">
 <div id="stories"></div>
 <div class="card"><h3>Create Post</h3>
 <textarea id="postText" placeholder="What's happening in your orbit?"></textarea>
+<label>📸 Add picture to post</label>
+<input type="file" id="postImage" accept="image/*" onchange="previewPostImage(event)">
+<img id="postPreview"><p id="postStatus"></p>
 <button class="btn" onclick="createPost()">Post 🚀</button></div>
 <div id="feed"></div>
 </main>
-
 <main id="friends" class="page"><h2>👥 Friends</h2>
 <div class="card"><p>People who join Nova Orbit will appear here.</p>
 <div id="friendsList"><p>No friends yet 🚀</p></div></div></main>
-
 <main id="reelz" class="page"><h2>🎞️ Reels</h2>
 <div class="card"><p>Upload a video under 500MB.</p>
 <input type="file" accept="video/*" onchange="postVideo(event)">
 <p id="uploadStatus"></p></div>
 <div id="myVideos"></div></main>
-
 <main id="market" class="page"><h2>🛍️ Market</h2>
 <div class="card"><h3>Sell something</h3>
 <input id="itemName" placeholder="Item name">
 <input id="itemPrice" placeholder="Price, example GH₵ 50">
+<label>📸 Picture of the item</label>
+<input type="file" id="itemImage" accept="image/*" onchange="previewItemImage(event)">
+<img id="itemPreview"><p id="marketStatus"></p>
 <button class="btn" onclick="addItem()">Add to Market</button></div>
 <div id="marketList"></div></main>
-
 <main id="chat" class="page"><h2>💬 Chat</h2>
-<div class="card"><div id="msgs"><div class="msg">Nova AI: Hello Commander 🚀</div></div>
-<input id="chatInput" placeholder="Write a message...">
+<div class="card"><div id="msgs"><div class="msg">Loading chat...</div></div>
+<input id="chatInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMsg()">
 <button class="btn" onclick="sendMsg()">Send</button>
 <button class="btn btn2" id="voiceBtn" onclick="toggleVoice()">🎤 Voice Note</button>
 <p id="voiceStatus"></p><p>Or upload a voice recording:</p>
 <input type="file" accept="audio/*" onchange="uploadVoice(event)"></div></main>
-
 <main id="profile" class="page"><h2>👨‍🚀 Profile</h2>
 <div class="card" style="text-align:center">
 <img id="profilePic"><div style="font-size:70px">👨‍🚀</div>
@@ -110,7 +116,6 @@ audio{width:100%}
 <button class="btn btn2" onclick="showPrivacy()">Privacy Policy</button>
 <button class="btn" style="background:red" onclick="deleteAccount()">Delete Account</button>
 </div></main>
-
 <nav>
 <button onclick="showPage('home')">🏠<br>Home</button>
 <button onclick="showPage('friends')">👥<br>Friends</button>
@@ -119,22 +124,29 @@ audio{width:100%}
 <button onclick="showPage('chat')">💬<br>Chat</button>
 <button onclick="showPage('profile')">👨‍🚀<br>Profile</button>
 </nav>
-
-<script>
+  <script>
 let count=1,myPhoto='';
-let storiesData=[{n:'Create story',e:'➕',t:'Add your story ✨'},{n:'Nova Official',e:'🌌',t:'Nova: Welcome to Nova Orbit 🪐'}];
+let storiesData=[{n:'Create story',e:'➕',t:'Add your story ✨'}];
 function notify(m){count++;document.getElementById('dot').textContent=count;let t=document.getElementById('toast');t.textContent='🔔 '+m;t.style.display='block';setTimeout(()=>t.style.display='none',4000);}
 document.getElementById('bell').onclick=function(){count=0;document.getElementById('dot').textContent=0;notify('No new notifications');};
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
-function avatarHTML(photo){return photo&&photo.indexOf('data:image')===0?'<div class="avatar"><img src="'+photo+'"></div>':'<div class="avatar">👨‍🚀</div>';}
-function renderStories(){document.getElementById('stories').innerHTML=storiesData.map((s,i)=>'<div class="storyCard" onclick="openStory('+i+')"><div class="mini">'+(s.photo?'<img src="'+s.photo+'">':s.e)+'</div><div class="big">'+s.e+'</div><div class="name">'+s.n+'</div></div>').join('');}
-function openStory(i){if(i===0){let text=prompt('Write your story ✨');if(text){storiesData[0]={n:'Your story',e:'👨‍🚀',t:text,photo:myPhoto};renderStories();notify('Story posted ✨');}return;}let v=document.getElementById('viewer');v.innerHTML=storiesData[i].e+'<br>'+storiesData[i].t+'<br><small>Tap to close</small>';v.style.display='flex';}
+function avatarHTML(photo){return photo&&(photo.indexOf('data:image')===0||photo.indexOf('http')===0)?'<div class="avatar"><img src="'+photo+'"></div>':'<div class="avatar">👨‍🚀</div>';}
+function renderStories(){document.getElementById('stories').innerHTML=storiesData.map((s,i)=>'<div class="storyCard" onclick="openStory('+i+')">'+(s.image?'<img class="storyImg" src="'+s.image+'">':'')+'<div class="storyInfo"><div class="mini">'+(s.photo?'<img src="'+s.photo+'">':(s.e||'👨‍🚀'))+'</div>'+(s.image?'':'<div class="big">'+(s.e||'✨')+'</div>')+'<div class="name">'+s.n+'</div></div></div>').join('');}
+function openStory(i){
+  if(i===0){document.getElementById('storyFile').click();return;}
+  let s=storiesData[i],v=document.getElementById('viewer');
+  v.innerHTML=(s.image?'<img src="'+s.image+'">':'<div style="font-size:60px">'+(s.e||'✨')+'</div>')+'<p><b>'+s.n+'</b><br>'+(s.t||'')+'</p><small>Tap to close</small>';
+  v.style.display='flex';
+}
+function previewItemImage(e){let f=e.target.files[0];if(!f)return;let img=document.getElementById('itemPreview');img.src=URL.createObjectURL(f);img.style.display='block';}
+function previewPostImage(e){let f=e.target.files[0];if(!f)return;let img=document.getElementById('postPreview');img.src=URL.createObjectURL(f);img.style.display='block';}
 function showPic(event){let file=event.target.files[0];if(!file)return;let img=new Image();img.onload=function(){let c=document.createElement('canvas');c.width=200;c.height=200;let size=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,200,200);myPhoto=c.toDataURL('image/jpeg',0.7);let pic=document.getElementById('profilePic');pic.src=myPhoto;pic.style.display='block';if(window.savePhotoOnline)savePhotoOnline();};img.src=URL.createObjectURL(file);}
 function saveProfile(){notify('Sign in first 🔐');}
 function createPost(){notify('Sign in first 🔐');}
+function uploadStory(){notify('Sign in first 🔐');}
+function addItem(){notify('Sign in first 🔐');}
 function like(b){let s=b.querySelector('span');s.textContent=Number(s.textContent)+1;notify('Liked 👍');}
-function addItem(){let n=document.getElementById('itemName').value.trim(),p=document.getElementById('itemPrice').value.trim();if(!n||!p){notify('Write item name and price 🛍️');return;}document.getElementById('marketList').innerHTML='<div class="card"><h3>🛍️ '+n+'</h3><p>'+p+'</p></div>'+document.getElementById('marketList').innerHTML;notify('Item added 🛍️');}
-function sendMsg(){let i=document.getElementById('chatInput');if(!i.value.trim())return;document.getElementById('msgs').innerHTML+='<div class="msg me">'+i.value+'</div>';i.value='';setTimeout(()=>document.getElementById('msgs').innerHTML+='<div class="msg">Nova AI: Received 🚀</div>',1000);}
+function sendMsg(){notify('Sign in first 🔐');}
 function uploadVoice(e){let f=e.target.files[0];if(!f)return;document.getElementById('msgs').innerHTML+='<div class="msg me">🎤 Voice<br><audio controls src="'+URL.createObjectURL(f)+'"></audio></div>';}
 let lastTap=0;
 function doubleTap(v){let now=Date.now();if(now-lastTap<400){v.parentElement.classList.toggle('fakeFull');v.play();lastTap=0;return;}lastTap=now;}
@@ -157,20 +169,15 @@ async function postVideo(event){
 let file=event.target.files[0];if(!file)return;
 if(file.size>500*1024*1024){notify('Video too big, use under 500MB 🎬');return;}
 showPage('reelz');
-let localUrl=URL.createObjectURL(file);
-document.getElementById('myVideos').innerHTML=reelHTML(localUrl,document.getElementById('displayName').textContent)+document.getElementById('myVideos').innerHTML;
 let status=document.getElementById('uploadStatus');
-status.textContent='Uploading to Cloudinary... please wait ⏳ Do not close the app.';
+status.textContent='Uploading to Cloudinary... please wait ⏳';
 notify('Uploading reel... ⏳');
 try{
 let cloudUrl=await uploadToCloudinary(file);
 status.textContent='Upload done ✅ Reel saved online.';
 notify('Reel saved online ✅');
 if(window.saveReelOnline)await saveReelOnline(cloudUrl);
-}catch(e){
-status.textContent='Upload failed: '+e.message;
-notify('Upload failed ❌');
-}
+}catch(e){status.textContent='Upload failed: '+e.message;notify('Upload failed ❌');}
 }
 let recorder,chunks=[],recording=false;
 async function toggleVoice(){
@@ -182,16 +189,17 @@ function showTerms(){alert('NOVA ORBIT TERMS\n\nNo nudity, abuse, hate, scam, sp
 function showPrivacy(){alert('NOVA ORBIT PRIVACY POLICY\n\nWe collect email, name, bio, profile picture and posts to run Nova Orbit. We do not sell your data. You can delete your account in Profile.');}
 renderStories();
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyD5hjmubjjnRN4X0khRJefeBAJzfFEZSlM",authDomain:"nova-orbit-d89f0.firebaseapp.com",projectId:"nova-orbit-d89f0",storageBucket:"nova-orbit-d89f0.firebasestorage.app",messagingSenderId:"908117744691",appId:"1:908117744691:web:e790e10dda1c1d83529746"});
 const auth=firebase.auth(),db=firebase.firestore();
-let currentUser=null,stopPosts=null,stopReels=null;
+let currentUser=null,stopPosts=null,stopReels=null,stopChat=null,stopStories=null,stopMarket=null;
 let blocked=JSON.parse(localStorage.getItem('novaBlocked')||'[]');
 const gateStatus=document.getElementById('gateStatus');
 function gateMsg(t){gateStatus.textContent=t;}
+function clean(t){let d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
 document.getElementById('gateSignIn').onclick=async()=>{let e=document.getElementById('gateEmail').value.trim(),p=document.getElementById('gatePassword').value;if(!e||!p){gateMsg('Write email and password');return;}gateMsg('Signing in...');try{await auth.signInWithEmailAndPassword(e,p);}catch(err){gateMsg(err.message);}};
 document.getElementById('gateSignUp').onclick=async()=>{let e=document.getElementById('gateEmail').value.trim(),p=document.getElementById('gatePassword').value;if(p.length<6){gateMsg('Password must be 6+ characters');return;}gateMsg('Creating account...');try{await auth.createUserWithEmailAndPassword(e,p);}catch(err){gateMsg(err.message);}};
 document.getElementById('signOutBtn').onclick=()=>auth.signOut();
@@ -200,7 +208,7 @@ window.reportPost=async(postId,ownerId)=>{await db.collection('reports').add({po
 window.blockUser=ownerId=>{if(ownerId===currentUser.uid)return;if(!confirm('Block this user?'))return;blocked.push(ownerId);localStorage.setItem('novaBlocked',JSON.stringify(blocked));loadPosts();};
 auth.onAuthStateChanged(async user=>{
 currentUser=user;
-if(!user){document.getElementById('authGate').style.display='flex';gateMsg('Sign in or create account');if(stopPosts)stopPosts();if(stopReels)stopReels();return;}
+if(!user){document.getElementById('authGate').style.display='flex';gateMsg('Sign in or create account');if(stopPosts)stopPosts();if(stopReels)stopReels();if(stopChat)stopChat();if(stopStories)stopStories();if(stopMarket)stopMarket();return;}
 document.getElementById('authGate').style.display='none';notify('Welcome to Nova Orbit 🪐');
 let ref=db.collection('users').doc(user.uid),snap=await ref.get();
 if(!snap.exists){await ref.set({name:'Commander',bio:'Exploring Nova Orbit 🪐',photo:'',email:user.email});snap=await ref.get();}
@@ -209,16 +217,106 @@ document.getElementById('displayName').textContent=d.name||'Commander';
 document.getElementById('displayBio').textContent=d.bio||'';
 document.getElementById('name').value=d.name||'';document.getElementById('bio').value=d.bio||'';
 if(d.photo){myPhoto=d.photo;let pic=document.getElementById('profilePic');pic.src=myPhoto;pic.style.display='block';}
-loadPosts();loadUsers();loadReels();
+loadPosts();loadUsers();loadReels();loadChat();loadStories();loadMarket();
 });
 window.savePhotoOnline=async()=>{if(currentUser){await db.collection('users').doc(currentUser.uid).update({photo:myPhoto});notify('Picture saved 📸');}};
 window.saveReelOnline=async(url)=>{if(!currentUser)return;await db.collection('reels').add({url:url,name:document.getElementById('displayName').textContent,uid:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});};
-function loadReels(){if(stopReels)stopReels();stopReels=db.collection('reels').orderBy('createdAt','desc').onSnapshot(snap=>{let box=document.getElementById('myVideos');box.innerHTML='';snap.forEach(item=>{let r=item.data();if(blocked.includes(r.uid))return;box.innerHTML+=reelHTML(r.url,r.name);});},err=>{document.getElementById('uploadStatus').textContent='Reels load error: '+err.message;});}
+function loadReels(){if(stopReels)stopReels();stopReels=db.collection('reels').orderBy('createdAt','desc').limit(20).onSnapshot(snap=>{let box=document.getElementById('myVideos');box.innerHTML='';snap.forEach(item=>{let r=item.data();if(blocked.includes(r.uid))return;box.innerHTML+=reelHTML(r.url,r.name);});},err=>{document.getElementById('uploadStatus').textContent='Reels load error: '+err.message;});}
 saveProfile=async()=>{if(!currentUser)return;let name=document.getElementById('name').value.trim()||'Commander',bio=document.getElementById('bio').value.trim();document.getElementById('displayName').textContent=name;document.getElementById('displayBio').textContent=bio;await db.collection('users').doc(currentUser.uid).set({name,bio,email:currentUser.email},{merge:true});notify('Profile saved 🪐');};
-function clean(t){let d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
-window.createPost=async()=>{let i=document.getElementById('postText'),text=i.value.trim();if(!currentUser||!text){notify('Write something first ✍️');return;}await db.collection('posts').add({text,name:document.getElementById('displayName').textContent,photo:myPhoto||'',uid:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});i.value='';notify('Post published 🚀');};
-function loadPosts(){if(stopPosts)stopPosts();stopPosts=db.collection('posts').orderBy('createdAt','desc').onSnapshot(snap=>{let feed=document.getElementById('feed');feed.innerHTML='';snap.forEach(item=>{let p=item.data();if(blocked.includes(p.uid))return;let card=document.createElement('div');card.className='card';card.innerHTML='<div class="postHead">'+avatarHTML(p.photo)+'<div><b>'+clean(p.name)+'</b><br><small>Nova Orbit • 🌍</small></div></div><p>'+clean(p.text)+'</p><div class="postBtns"><button onclick="like(this)">👍 Like <span>0</span></button><button onclick="reportPost(\''+item.id+'\',\''+p.uid+'\')">🚩 Report</button><button onclick="blockUser(\''+p.uid+'\')">🚫 Block</button></div>';feed.appendChild(card);});});}
+function loadChat(){
+  if(stopChat)stopChat();
+  stopChat=db.collection('messages').orderBy('createdAt','asc').limit(100).onSnapshot(snap=>{
+    let box=document.getElementById('msgs');box.innerHTML='';
+    if(snap.empty){box.innerHTML='<div class="msg">Nova AI: Hello Commander 🚀</div>';return;}
+    snap.forEach(item=>{
+      let m=item.data();if(blocked.includes(m.uid))return;
+      let div=document.createElement('div');
+      div.className='msg'+(currentUser&&m.uid===currentUser.uid?' me':'');
+      div.innerHTML='<b>'+clean(m.name||'Commander')+'</b><br>'+clean(m.text);
+      box.appendChild(div);
+    });
+  },err=>notify('Chat error: '+err.message));
+}
+window.sendMsg=async()=>{
+  let i=document.getElementById('chatInput'),text=i.value.trim();
+  if(!currentUser){notify('Sign in first 🔐');return;}
+  if(!text)return;
+  i.value='';
+  try{await db.collection('messages').add({text,name:document.getElementById('displayName').textContent,uid:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}
+  catch(e){notify(e.message);i.value=text;}
+};
+window.createPost=async()=>{
+  let i=document.getElementById('postText'),text=i.value.trim();
+  let file=document.getElementById('postImage').files[0];
+  let status=document.getElementById('postStatus');
+  if(!currentUser){notify('Sign in first 🔐');return;}
+  if(!text&&!file){notify('Write something or add picture ✍️');return;}
+  try{
+    let image='';
+    if(file){status.textContent='Uploading picture... ⏳';image=await uploadToCloudinary(file);}
+    await db.collection('posts').add({text,image,name:document.getElementById('displayName').textContent,photo:myPhoto||'',uid:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    i.value='';document.getElementById('postImage').value='';
+    document.getElementById('postPreview').style.display='none';
+    status.textContent='';notify('Post published 🚀');
+  }catch(e){status.textContent='Failed: '+e.message;notify('Post failed ❌');}
+};
+function loadPosts(){if(stopPosts)stopPosts();stopPosts=db.collection('posts').orderBy('createdAt','desc').limit(30).onSnapshot(snap=>{let feed=document.getElementById('feed');feed.innerHTML='';snap.forEach(item=>{let p=item.data();if(blocked.includes(p.uid))return;let card=document.createElement('div');card.className='card';card.innerHTML='<div class="postHead">'+avatarHTML(p.photo)+'<div><b>'+clean(p.name)+'</b><br><small>Nova Orbit • 🌍</small></div></div>'+(p.text?'<p>'+clean(p.text)+'</p>':'')+(p.image?'<img class="postImg" src="'+p.image+'">':'')+'<div class="postBtns"><button onclick="like(this)">👍 Like <span>0</span></button><button onclick="reportPost(\''+item.id+'\',\''+p.uid+'\')">🚩 Report</button><button onclick="blockUser(\''+p.uid+'\')">🚫 Block</button></div>';feed.appendChild(card);});},err=>notify('Posts error: '+err.message));}
+window.uploadStory=async(event)=>{
+  let file=event.target.files[0];if(!file)return;
+  if(!currentUser){notify('Sign in first 🔐');return;}
+  let text=prompt('Write something for your story ✨')||'';
+  notify('Uploading story picture... ⏳');
+  try{
+    let image=await uploadToCloudinary(file);
+    await db.collection('stories').add({text,image,name:document.getElementById('displayName').textContent,photo:myPhoto||'',uid:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    notify('Story posted ✨');
+  }catch(e){notify('Story failed: '+e.message);}
+  event.target.value='';
+};
+function loadStories(){
+  if(stopStories)stopStories();
+  stopStories=db.collection('stories').orderBy('createdAt','desc').limit(30).onSnapshot(snap=>{
+    storiesData=[{n:'Create story',e:'➕',t:'Add your story ✨'}];
+    snap.forEach(item=>{
+      let s=item.data();if(blocked.includes(s.uid))return;
+      storiesData.push({n:s.name||'Commander',e:'👨‍🚀',t:s.text||'',image:s.image||'',photo:s.photo||''});
+    });
+    renderStories();
+  },err=>notify('Stories error: '+err.message));
+}
+window.addItem=async()=>{
+  let n=document.getElementById('itemName').value.trim();
+  let p=document.getElementById('itemPrice').value.trim();
+  let file=document.getElementById('itemImage').files[0];
+  let status=document.getElementById('marketStatus');
+  if(!currentUser){notify('Sign in first 🔐');return;}
+  if(!n||!p){notify('Write item name and price 🛍️');return;}
+  try{
+    let image='';
+    if(file){status.textContent='Uploading item picture... ⏳';image=await uploadToCloudinary(file);}
+    await db.collection('market').add({name:n,price:p,image,seller:document.getElementById('displayName').textContent,photo:myPhoto||'',uid:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById('itemName').value='';
+    document.getElementById('itemPrice').value='';
+    document.getElementById('itemImage').value='';
+    document.getElementById('itemPreview').style.display='none';
+    status.textContent='';notify('Item added to Market 🛍️');
+  }catch(e){status.textContent='Failed: '+e.message;notify('Market failed ❌');}
+};
+function loadMarket(){
+  if(stopMarket)stopMarket();
+  stopMarket=db.collection('market').orderBy('createdAt','desc').limit(30).onSnapshot(snap=>{
+    let box=document.getElementById('marketList');box.innerHTML='';
+    if(snap.empty){box.innerHTML='<p>No items yet. Sell the first item 🛍️</p>';return;}
+    snap.forEach(item=>{
+      let m=item.data();if(blocked.includes(m.uid))return;
+      let card=document.createElement('div');card.className='card';
+      card.innerHTML=(m.image?'<img class="postImg" src="'+m.image+'">':'')+'<h3>🛍️ '+clean(m.name)+'</h3><p><b>'+clean(m.price)+'</b></p><div class="postHead">'+avatarHTML(m.photo)+'<div><small>Seller</small><br><b>'+clean(m.seller||'Commander')+'</b></div></div>';
+      box.appendChild(card);
+    });
+  },err=>notify('Market error: '+err.message));
+}
 function loadUsers(){db.collection('users').onSnapshot(snap=>{let html='';snap.forEach(doc=>{let u=doc.data();html+='<div class="postHead" style="margin:12px 0">'+avatarHTML(u.photo)+'<div><b>'+clean(u.name||'Commander')+'</b><br><small>'+clean(u.bio||'')+'</small></div></div>';});document.getElementById('friendsList').innerHTML=html||'No friends yet';});}
 </script>
 </body>
 </html>
+
