@@ -272,7 +272,7 @@ notify('Liked ❤️');
 function postVideo(event){
 let file=event.target.files[0];
 if(!file)return;
-if(file.size>100*1024*1024){notify('Video too   *1024*1024){notify('Video too big, use under 50MB 🎬');return;}
+if(file.size>500*1024*1024){notify('Video too big, use under 500MB 🎬');return;}
 let url=URL.createObjectURL(file);
 showPage('reelz');
 document.getElementById('myVideos').innerHTML='<div class="reelWrap"><video id="reelVideo" autoplay muted loop playsinline ontouchend="doubleTap(this)" onclick="doubleTap(this)" src="'+url+'"></video><div class="sideBtns"><div><button onclick="likeReel(this)">❤️</button><small>0</small></div><div><button onclick="notify(\'Comment 💬\')">💬</button><small>0</small></div><div><button onclick="notify(\'Shared ↗\')">↗</button><small>Share</small></div><div><button onclick="showPage(\'profile\')">👨‍🚀</button><small>Profile</small></div></div></div><button class="btn" onclick="let v=document.getElementById(\'reelVideo\');v.muted=false;v.play()">🔊 Unmute / Play</button><p>Double-tap video = full screen 📺<br>Double-tap again = exit</p>';
