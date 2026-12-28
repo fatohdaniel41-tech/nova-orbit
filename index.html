@@ -37,7 +37,7 @@ nav button{flex:1;background:none;border:0;color:white;padding:9px 2px;font-size
 #gateStatus{color:#c4b5fd;min-height:24px}
 .msg{background:#1e293b;padding:12px;border-radius:15px;margin:9px 0;max-width:85%}
 .msg.me{background:#7c3aed;margin-left:auto}
-.reelWrap{position:relative;background:black;border-radius:18px;overflow:hidden}
+.reelWrap{position:relative;background:black;border-radius:18px;overflow:hidden;margin-top:14px}
 .reelWrap video{width:100%;height:72vh;object-fit:cover;display:block}
 .reelWrap.fakeFull{position:fixed;inset:0;z-index:60;border-radius:0}
 .reelWrap.fakeFull video{height:100vh}
@@ -78,7 +78,8 @@ audio{width:100%}
 
 <main id="reelz" class="page"><h2>🎞️ Reels</h2>
 <div class="card"><p>Upload a video under 500MB.</p>
-<input type="file" accept="video/*" onchange="postVideo(event)"></div>
+<input type="file" accept="video/*" onchange="postVideo(event)">
+<p id="uploadStatus"></p></div>
 <div id="myVideos"></div></main>
 
 <main id="market" class="page"><h2>🛍️ Market</h2>
@@ -138,12 +139,38 @@ function uploadVoice(e){let f=e.target.files[0];if(!f)return;document.getElement
 let lastTap=0;
 function doubleTap(v){let now=Date.now();if(now-lastTap<400){v.parentElement.classList.toggle('fakeFull');v.play();lastTap=0;return;}lastTap=now;}
 function likeReel(b){let n=b.nextElementSibling;n.textContent=Number(n.textContent)+1;notify('Liked ❤️');}
-function postVideo(event){
+function unmute(btn){let v=btn.parentElement.querySelector('video');v.muted=false;v.play();}
+function reelHTML(url,name){
+let safeName=(name||'Commander').replace(/</g,'');
+return '<div><div class="reelWrap"><video autoplay muted loop playsinline controls src="'+url+'" onclick="doubleTap(this)"></video><div class="sideBtns"><div><button onclick="likeReel(this)">❤️</button><small>0</small></div><div><button onclick="notify(\'Comment 💬\')">💬</button><small>0</small></div><div><button onclick="notify(\'Shared ↗\')">↗</button><small>Share</small></div></div></div><p><b>'+safeName+'</b> • Nova Reel 🎞️</p><button class="btn" onclick="unmute(this)">🔊 Unmute / Play</button><p>Double-tap video = full screen 📺</p></div>';
+}
+async function uploadToCloudinary(file){
+const formData=new FormData();
+formData.append('file',file);
+formData.append('upload_preset','nova_orbit');
+const res=await fetch('https://api.cloudinary.com/v1_1/muucacip/auto/upload',{method:'POST',body:formData});
+const data=await res.json();
+if(!data.secure_url)throw new Error(data.error?data.error.message:'Upload failed');
+return data.secure_url;
+}
+async function postVideo(event){
 let file=event.target.files[0];if(!file)return;
 if(file.size>500*1024*1024){notify('Video too big, use under 500MB 🎬');return;}
-let url=URL.createObjectURL(file);showPage('reelz');
-document.getElementById('myVideos').innerHTML='<div class="reelWrap"><video id="reelVideo" autoplay muted loop playsinline controls src="'+url+'" onclick="doubleTap(this)"></video><div class="sideBtns"><div><button onclick="likeReel(this)">❤️</button><small>0</small></div><div><button onclick="notify(\'Comment 💬\')">💬</button><small>0</small></div><div><button onclick="notify(\'Shared ↗\')">↗</button><small>Share</small></div></div></div><button class="btn" onclick="let v=document.getElementById(\'reelVideo\');v.muted=false;v.play()">🔊 Unmute / Play</button><p>Double-tap video = full screen 📺</p>';
-notify('Reel playing 🎞️');
+showPage('reelz');
+let localUrl=URL.createObjectURL(file);
+document.getElementById('myVideos').innerHTML=reelHTML(localUrl,document.getElementById('displayName').textContent)+document.getElementById('myVideos').innerHTML;
+let status=document.getElementById('uploadStatus');
+status.textContent='Uploading to Cloudinary... please wait ⏳ Do not close the app.';
+notify('Uploading reel... ⏳');
+try{
+let cloudUrl=await uploadToCloudinary(file);
+status.textContent='Upload done ✅ Reel saved online.';
+notify('Reel saved online ✅');
+if(window.saveReelOnline)await saveReelOnline(cloudUrl);
+}catch(e){
+status.textContent='Upload failed: '+e.message;
+notify('Upload failed ❌');
+}
 }
 let recorder,chunks=[],recording=false;
 async function toggleVoice(){
@@ -161,7 +188,7 @@ renderStories();
 <script>
 firebase.initializeApp({apiKey:"AIzaSyD5hjmubjjnRN4X0khRJefeBAJzfFEZSlM",authDomain:"nova-orbit-d89f0.firebaseapp.com",projectId:"nova-orbit-d89f0",storageBucket:"nova-orbit-d89f0.firebasestorage.app",messagingSenderId:"908117744691",appId:"1:908117744691:web:e790e10dda1c1d83529746"});
 const auth=firebase.auth(),db=firebase.firestore();
-let currentUser=null,stopPosts=null;
+let currentUser=null,stopPosts=null,stopReels=null;
 let blocked=JSON.parse(localStorage.getItem('novaBlocked')||'[]');
 const gateStatus=document.getElementById('gateStatus');
 function gateMsg(t){gateStatus.textContent=t;}
@@ -173,7 +200,7 @@ window.reportPost=async(postId,ownerId)=>{await db.collection('reports').add({po
 window.blockUser=ownerId=>{if(ownerId===currentUser.uid)return;if(!confirm('Block this user?'))return;blocked.push(ownerId);localStorage.setItem('novaBlocked',JSON.stringify(blocked));loadPosts();};
 auth.onAuthStateChanged(async user=>{
 currentUser=user;
-if(!user){document.getElementById('authGate').style.display='flex';gateMsg('Sign in or create account');if(stopPosts)stopPosts();return;}
+if(!user){document.getElementById('authGate').style.display='flex';gateMsg('Sign in or create account');if(stopPosts)stopPosts();if(stopReels)stopReels();return;}
 document.getElementById('authGate').style.display='none';notify('Welcome to Nova Orbit 🪐');
 let ref=db.collection('users').doc(user.uid),snap=await ref.get();
 if(!snap.exists){await ref.set({name:'Commander',bio:'Exploring Nova Orbit 🪐',photo:'',email:user.email});snap=await ref.get();}
@@ -182,9 +209,11 @@ document.getElementById('displayName').textContent=d.name||'Commander';
 document.getElementById('displayBio').textContent=d.bio||'';
 document.getElementById('name').value=d.name||'';document.getElementById('bio').value=d.bio||'';
 if(d.photo){myPhoto=d.photo;let pic=document.getElementById('profilePic');pic.src=myPhoto;pic.style.display='block';}
-loadPosts();loadUsers();
+loadPosts();loadUsers();loadReels();
 });
 window.savePhotoOnline=async()=>{if(currentUser){await db.collection('users').doc(currentUser.uid).update({photo:myPhoto});notify('Picture saved 📸');}};
+window.saveReelOnline=async(url)=>{if(!currentUser)return;await db.collection('reels').add({url:url,name:document.getElementById('displayName').textContent,uid:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});};
+function loadReels(){if(stopReels)stopReels();stopReels=db.collection('reels').orderBy('createdAt','desc').onSnapshot(snap=>{let box=document.getElementById('myVideos');box.innerHTML='';snap.forEach(item=>{let r=item.data();if(blocked.includes(r.uid))return;box.innerHTML+=reelHTML(r.url,r.name);});},err=>{document.getElementById('uploadStatus').textContent='Reels load error: '+err.message;});}
 saveProfile=async()=>{if(!currentUser)return;let name=document.getElementById('name').value.trim()||'Commander',bio=document.getElementById('bio').value.trim();document.getElementById('displayName').textContent=name;document.getElementById('displayBio').textContent=bio;await db.collection('users').doc(currentUser.uid).set({name,bio,email:currentUser.email},{merge:true});notify('Profile saved 🪐');};
 function clean(t){let d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
 window.createPost=async()=>{let i=document.getElementById('postText'),text=i.value.trim();if(!currentUser||!text){notify('Write something first ✍️');return;}await db.collection('posts').add({text,name:document.getElementById('displayName').textContent,photo:myPhoto||'',uid:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});i.value='';notify('Post published 🚀');};
