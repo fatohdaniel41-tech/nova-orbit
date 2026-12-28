@@ -502,6 +502,17 @@ async function doSearch(){
     box.innerHTML=html||'No results found';
   }catch(e){box.innerHTML='Search error: '+e.message}
 }
+  async function uploadToCloudinary(file){
+  let form = new FormData();
+  form.append("file", file);
+  form.append("upload_preset", "toktok_upload");
+  let res = await fetch("https://api.cloudinary.com/v1_1/muucacip/video/upload", {
+    method: "POST",
+    body: form
+  });
+  let data = await res.json();
+  return data.secure_url;
+}
 </script>
 </body>
 </html>
