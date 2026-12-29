@@ -26,7 +26,6 @@ button{background:#6a00ff;color:#fff;border:0;padding:12px 16px;border-radius:14
 </head>
 <body>
 <div id="toast"></div>
-
 <div id="loginBox" class="wrap">
 <div class="top" style="border-radius:28px"><div class="logo">🪐 Orbit X</div><p>Connect. Create. Orbit.</p></div>
 <div class="card">
@@ -95,10 +94,14 @@ button{background:#6a00ff;color:#fff;border:0;padding:12px 16px;border-radius:14
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-// PASTE YOUR OLD firebaseConfig HERE
-const firebaseConfig={apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT",storageBucket:"YOUR_PROJECT.appspot.com",messagingSenderId:"YOUR_ID",appId:"YOUR_APP_ID"};
-
-firebase.initializeApp(firebaseConfig);
+firebase.initializeApp({
+apiKey:"AIzaSyD5hjmubjjnRN4X0khRJefeBAJzfFEZSlM",
+authDomain:"nova-orbit-d89f0.firebaseapp.com",
+projectId:"nova-orbit-d89f0",
+storageBucket:"nova-orbit-d89f0.firebasestorage.app",
+messagingSenderId:"908117744691",
+appId:"1:908117744691:web:e790e10dda1c1d83529746"
+});
 const auth=firebase.auth(),db=firebase.firestore();
 let currentUser=null,myName="User",myBio="";
 let allReels=[],allUsers=[],allPosts=[],allItems=[];
@@ -111,7 +114,7 @@ async function signup(){try{let r=await auth.createUserWithEmailAndPassword($("e
 async function login(){try{await auth.signInWithEmailAndPassword($("email").value,$("password").value)}catch(e){$("loginStatus").textContent=e.message}}
 auth.onAuthStateChanged(async u=>{if(!u)return;currentUser=u;
 let d=await db.collection("users").doc(u.uid).get();
-myName=d.exists&&d.data().name?d.data().name:($("nameInput").value.trim()||"User");
+myName=d.exists&&d.data().name?d.data().name:($("nameInput").value.trim()||u.email.split("@")[0]);
 myBio=d.exists?d.data().bio||"":"";
 await db.collection("users").doc(u.uid).set({name:myName,uid:u.uid},{merge:true});
 $("loginBox").style.display="none";$("app").style.display="block";updateProfile();showPage("home");
@@ -122,9 +125,9 @@ function hideItem(id){hidden.push(id);localStorage.setItem("hidden",JSON.stringi
 async function deleteItem(type,id){if(!confirm("Delete this forever?"))return;await db.collection(type).doc(id).delete();toast("Deleted 🗑️")}
 async function reportItem(type,id,owner){let r=prompt("Why report? Example: insult, fake, bad video");if(!r)return;await db.collection("reports").add({type:type,itemId:id,owner:owner,reason:r,reportedBy:myName,uid:currentUser.uid,createdAt:Date.now()});toast("Reported 🚩");hideItem(id)}
 async function addPost(){let t=$("postInput").value.trim();if(!t)return;$("postInput").value="";await db.collection("posts").add({text:t,name:myName,uid:currentUser.uid,createdAt:Date.now()})}
-function loadPosts(){db.collection("posts").orderBy("createdAt","desc").onSnapshot(s=>{allPosts=[];let h="";s.forEach(doc=>{if(hidden.includes(doc.id))return;let p={id:doc.id,...doc.data()};allPosts.push(p);h+=`<div class="card"><b>👤 ${esc(p.name)}</b><p>${esc(p.text)}</p>${btns("posts",p.id,p.uid,p.name)}</div>`});$("posts").innerHTML=h||"<p>No posts yet</p>"})}
-function loadUsers(){db.collection("users").onSnapshot(s=>{allUsers=[];let st="",fr="";s.forEach(doc=>{let u={id:doc.id,...doc.data()};allUsers.push(u);st+=`<div class="story"><div class="circle">${esc((u.name||"?")[0].toUpperCase())}</div><small>${esc(u.name)}</small></div>`;if(u.uid!==currentUser.uid)fr+=`<div class="card friend"><span><b>${esc(u.name)}</b><br><small>${esc(u.bio||"Orbit X user")}</small></span><button onclick="showPage('chat')">💬 Chat</button></div>`});$("stories").innerHTML=st;$("friends").innerHTML=fr||"<p>No friends yet, invite people</p>"})}
-function loadReels(){db.collection("reels").orderBy("createdAt","desc").onSnapshot(s=>{allReels=[];let h="";s.forEach(doc=>{if(hidden.includes(doc.id))return;let r={id:doc.id,...doc.data()};allReels.push(r);h+=`<div class="card" id="reel-${r.id}">${r.video?`<video src="${r.video}" controls loop></video>`:"<p>🎞️ Video too big to play online</p>"}<p><b>${esc(r.title)}</b><br><small>by ${esc(r.name)}</small></p>${btns("reels",r.id,r.uid,r.name)}</div>`});$("reels").innerHTML=h||"<p>No videos yet</p>"})}
+function loadPosts(){db.collection("posts").orderBy("createdAt","desc").onSnapshot(s=>{allPosts=[];let h="";s.forEach(doc=>{if(hidden.includes(doc.id))return;let p={id:doc.id,...doc.data()};allPosts.push(p);h+=`<div class="card"><b>👤 ${esc(p.name)}</b><p>${esc(p.text)}</p>${p.image?`<img src="${p.image}" style="width:100%;border-radius:14px">`:""}${btns("posts",p.id,p.uid,p.name)}</div>`});$("posts").innerHTML=h||"<p>No posts yet</p>"})}
+function loadUsers(){db.collection("users").onSnapshot(s=>{allUsers=[];let st="",fr="";s.forEach(doc=>{let u={id:doc.id,...doc.data()};allUsers.push(u);st+=`<div class="story"><div class="circle">${esc((u.name||"?")[0].toUpperCase())}</div><small>${esc(u.name)}</small></div>`;if(doc.id!==currentUser.uid)fr+=`<div class="card friend"><span><b>${esc(u.name)}</b><br><small>${esc(u.bio||"Orbit X user")}</small></span><button onclick="showPage('chat')">💬 Chat</button></div>`});$("stories").innerHTML=st;$("friends").innerHTML=fr||"<p>No friends yet, invite people</p>"})}
+function loadReels(){db.collection("reels").orderBy("createdAt","desc").onSnapshot(s=>{allReels=[];let h="";s.forEach(doc=>{if(hidden.includes(doc.id))return;let r={id:doc.id,...doc.data()};allReels.push(r);h+=`<div class="card" id="reel-${r.id}">${r.video?`<video src="${r.video}" controls loop></video>`:"<p>🎞️ Video too big to play online</p>"}<p><b>${esc(r.title||"Reel")}</b><br><small>by ${esc(r.name)}</small></p>${btns("reels",r.id,r.uid,r.name)}</div>`});$("reels").innerHTML=h||"<p>No videos yet</p>"})}
 function uploadReel(){let title=$("reelTitle").value.trim(),f=$("reelFile").files[0];if(!title||!f){$("uploadStatus").textContent="Write title and choose video";return}$("uploadStatus").textContent="Uploading...";
 if(f.size>700000){db.collection("reels").add({title:title,tags:title.toLowerCase(),video:"",name:myName,uid:currentUser.uid,createdAt:Date.now()}).then(()=>$("uploadStatus").textContent="Title saved ✅ Use video under 700KB");return}
 let rd=new FileReader();rd.onload=async()=>{await db.collection("reels").add({title:title,tags:title.toLowerCase(),video:rd.result,name:myName,uid:currentUser.uid,createdAt:Date.now()});$("uploadStatus").textContent="Posted ✅ Search: "+title;$("reelTitle").value=""};rd.readAsDataURL(f)}
@@ -135,10 +138,10 @@ allUsers.forEach(u=>{if((u.name||"").toLowerCase().includes(q)||(u.bio||"").toLo
 allPosts.forEach(p=>{if((p.text||"").toLowerCase().includes(q))h+=`<div class="card">📝 <b>${esc(p.name)}:</b> ${esc(p.text)}</div>`});
 allItems.forEach(i=>{if((i.name||"").toLowerCase().includes(q))h+=`<div class="card">🛍️ <b>${esc(i.name)}</b> ${esc(i.price)}</div>`});
 $("searchResults").innerHTML=h||"<p>Nothing found</p>"}
-function loadChat(){db.collection("chat").orderBy("createdAt").limitToLast(50).onSnapshot(s=>{let h="";s.forEach(doc=>{if(hidden.includes(doc.id))return;let m={id:doc.id,...doc.data()};h+=`<div class="msg ${m.uid===currentUser.uid?"me":""}"><b>${esc(m.name)}:</b> ${esc(m.text)}<br><small onclick="hideItem('${m.id}')">🙈 Hide</small> <small onclick="reportItem('chat','${m.id}','${esc(m.name)}')">🚩 Report</small>${m.uid===currentUser.uid?` <small onclick="deleteItem('chat','${m.id}')">🗑️ Delete</small>`:""}</div>`});$("msgs").innerHTML=h||"<p>No messages yet</p>"})}
+function loadChat(){db.collection("chat").orderBy("createdAt").limitToLast(50).onSnapshot(s=>{let h="";s.forEach(doc=>{if(hidden.includes(doc.id))return;let m={id:doc.id,...doc.data()};h+=`<div class="msg ${m.uid===currentUser.uid?"me":""}"><b>${esc(m.name)}:</b> ${esc(m.text||"")}<br><small onclick="hideItem('${m.id}')">🙈 Hide</small> <small onclick="reportItem('chat','${m.id}','${esc(m.name)}')">🚩 Report</small>${m.uid===currentUser.uid?` <small onclick="deleteItem('chat','${m.id}')">🗑️ Delete</small>`:""}</div>`});$("msgs").innerHTML=h||"<p>No messages yet</p>"})}
 async function sendMsg(){let t=$("chatInput").value.trim();if(!t)return;$("chatInput").value="";await db.collection("chat").add({text:t,name:myName,uid:currentUser.uid,createdAt:Date.now()})}
-async function addItem(){let n=$("itemName").value.trim();if(!n)return;await db.collection("items").add({name:n,price:$("itemPrice").value.trim(),seller:myName,uid:currentUser.uid,createdAt:Date.now()});$("itemName").value="";$("itemPrice").value=""}
-function loadItems(){db.collection("items").orderBy("createdAt","desc").onSnapshot(s=>{allItems=[];let h="";s.forEach(doc=>{if(hidden.includes(doc.id))return;let i={id:doc.id,...doc.data()};allItems.push(i);h+=`<div class="card">🛍️ <b>${esc(i.name)}</b><br>${esc(i.price)}<br><small>Seller: ${esc(i.seller||"")}</small>${btns("items",i.id,i.uid,i.seller||"")}</div>`});$("items").innerHTML=h||"<p>No items yet</p>"})}
+async function addItem(){let n=$("itemName").value.trim();if(!n)return;await db.collection("market").add({name:n,price:$("itemPrice").value.trim(),seller:myName,uid:currentUser.uid,createdAt:Date.now()});$("itemName").value="";$("itemPrice").value=""}
+function loadItems(){db.collection("market").orderBy("createdAt","desc").onSnapshot(s=>{allItems=[];let h="";s.forEach(doc=>{if(hidden.includes(doc.id))return;let i={id:doc.id,...doc.data()};allItems.push(i);h+=`<div class="card">🛍️ <b>${esc(i.name)}</b><br>${esc(i.price)}<br><small>Seller: ${esc(i.seller||"")}</small>${btns("market",i.id,i.uid,i.seller||"")}</div>`});$("items").innerHTML=h||"<p>No items yet</p>"})}
 async function saveSettings(){let n=$("setName").value.trim(),b=$("setBio").value.trim();if(!n&&!b){$("setStatus").textContent="Write name or bio";return}let d={};if(n){d.name=n;myName=n}if(b){d.bio=b;myBio=b}await db.collection("users").doc(currentUser.uid).set(d,{merge:true});updateProfile();$("setStatus").textContent="Saved ✅";toast("Settings saved ⚙️")}
 function toggleTheme(){document.body.classList.toggle("light");localStorage.setItem("theme",document.body.classList.contains("light")?"dark":"light")}
 if(localStorage.getItem("theme")==="dark")document.body.classList.add("light");
@@ -146,5 +149,3 @@ function logoutNova(){auth.signOut().then(()=>location.reload())}
 </script>
 </body>
 </html>
-
-
