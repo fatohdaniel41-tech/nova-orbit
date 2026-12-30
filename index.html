@@ -1,187 +1,656 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Orbit X</title>
-<link rel="icon" href="image%20(1).jpg">
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1eaff;color:#160b33;padding-bottom:82px}
-header{position:sticky;top:0;z-index:10;background:linear-gradient(90deg,#7b2ff7,#e83e8c);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:30px;font-weight:bold}.iconBtn{position:relative;background:#ffffff55;color:#fff;border:0;border-radius:50%;width:50px;height:50px;font-size:23px;margin-left:6px}
-#dot{position:absolute;top:-4px;right:-4px;background:red;color:#fff;border-radius:50%;padding:2px 7px;font-size:13px}
-.page{display:none;padding:15px;max-width:650px;margin:auto}.page.active{display:block}
-.card{background:#fff;border-radius:24px;padding:20px;margin:15px 0;box-shadow:0 4px 16px #7b2ff722}
-input,textarea{width:100%;padding:15px;margin:8px 0;border-radius:16px;border:1px solid #ddd;background:#f7f3ff;font-size:16px}
-.btn{width:100%;padding:16px;border:0;border-radius:30px;background:linear-gradient(90deg,#7b2ff7,#e83e8c);color:#fff;font-size:17px;font-weight:bold;margin:8px 0}
-.btn2{background:#eee;color:#222}
-#stories{display:flex;gap:14px;overflow-x:auto;padding:4px 0}
-.storyCard{min-width:165px;height:215px;background:linear-gradient(180deg,#8a2be2,#e83e8c);border-radius:24px;padding:14px;position:relative;overflow:hidden;color:#fff;flex-shrink:0}
-.storyImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.storyInfo{position:relative;z-index:2}.mini{width:54px;height:54px;border-radius:50%;background:#fff3;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden}
-.mini img,.avatar img{width:100%;height:100%;object-fit:cover}
-.bigPlus{font-size:90px;text-align:center;color:#555;line-height:1;margin-top:18px}
-.storyName{font-weight:bold;font-size:19px;text-shadow:0 1px 4px #000;position:relative;z-index:2}
-.postHead{display:flex;gap:11px;align-items:center}.avatar{width:50px;height:50px;border-radius:50%;background:#e9ddff;display:flex;align-items:center;justify-content:center;font-size:27px;overflow:hidden;flex-shrink:0}
-.postImg{width:100%;border-radius:16px;margin-top:10px}
-.postBtns{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.postBtns button{flex:1;padding:11px;border:0;border-radius:12px;background:#f1eaff;color:#333}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;z-index:10;box-shadow:0 -3px 14px #0002}
-nav button{flex:1;background:none;border:0;color:#444;padding:9px 1px;font-size:12px}
-#toast{display:none;position:fixed;top:82px;left:15px;right:15px;background:#7b2ff7;color:#fff;padding:14px;border-radius:16px;z-index:30;text-align:center;font-weight:bold}
-#viewer{display:none;position:fixed;inset:0;background:#000;z-index:40;align-items:center;justify-content:center;text-align:center;color:#fff;padding:25px;flex-direction:column}
-#viewer img{max-width:100%;max-height:80vh;border-radius:16px}
-#authGate{position:fixed;inset:0;background:#f1eaff;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
-.gateBox{width:100%;max-width:430px;background:#fff;border-radius:26px;padding:24px;text-align:center}
-.msg{background:#f1eaff;padding:12px;border-radius:16px;margin:9px 0;max-width:85%}.msg.me{background:linear-gradient(90deg,#7b2ff7,#e83e8c);color:#fff;margin-left:auto}
-video{width:100%;border-radius:18px;background:#000;max-height:72vh}
-#profilePic{display:none;width:115px;height:115px;border-radius:50%;object-fit:cover;margin:auto}
-#postPreview,#itemPreview{display:none;width:100%;border-radius:16px;margin-top:8px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit X</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #050816;
+      color: white;
+      padding-bottom: 85px;
+    }
+
+    body.light { background: #f3e8ff; color: #111; }
+    body.light .card { background: white; }
+    body.light input, body.light textarea { background: white; color: #111; }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: #0b1026;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .logo { font-size: 25px; font-weight: bold; color: #8b5cf6; }
+
+    .iconBtn {
+      background: #1e293b;
+      color: white;
+      border: 0;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 21px;
+    }
+
+    .page { display: none; padding: 15px; max-width: 650px; margin: auto; }
+    .page.active { display: block; }
+
+    .card {
+      background: #111827;
+      border: 1px solid #26324d;
+      border-radius: 18px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 14px;
+      margin: 7px 0;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: white;
+      font-size: 16px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: #7c3aed;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      margin: 7px 0;
+      text-align: left;
+    }
+
+    .btn2 { background: #1e293b; }
+    .red { background: #dc2626; }
+    .center { text-align: center; }
+
+    #stories { display: flex; gap: 12px; overflow-x: auto; }
+
+    .storyCard {
+      min-width: 105px;
+      height: 165px;
+      background: linear-gradient(#312e81, #7c3aed);
+      border-radius: 18px;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .storyCard img.bg {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; object-fit: cover;
+    }
+
+    .mini {
+      width: 42px; height: 42px;
+      background: #111827;
+      border: 3px solid #8b5cf6;
+      border-radius: 50%;
+      margin: auto;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 2;
+    }
+
+    .mini img, .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .postHead { display: flex; gap: 10px; align-items: center; }
+
+    .avatar {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: #312e81;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    .postImg { width: 100%; border-radius: 14px; margin-top: 10px; }
+    .postBtns { display: flex; gap: 7px; }
+
+    .postBtns button {
+      flex: 1; padding: 11px; border: 0;
+      border-radius: 10px; background: #1e293b; color: white;
+    }
+
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #0b1026;
+      display: flex;
+      border-top: 1px solid #26324d;
+    }
+
+    nav button {
+      flex: 1; background: none; border: 0;
+      color: white; padding: 9px 2px; font-size: 12px;
+    }
+
+    #toast {
+      display: none;
+      position: fixed; top: 75px; left: 15px; right: 15px;
+      background: #7c3aed; padding: 14px;
+      border-radius: 14px; z-index: 30;
+      text-align: center; font-weight: bold;
+    }
+
+    #authGate {
+      position: fixed; inset: 0;
+      background: #050816; z-index: 50;
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+
+    .gateBox {
+      width: 100%; max-width: 430px;
+      background: #111827; border-radius: 22px;
+      padding: 24px; text-align: center;
+    }
+
+    #gateStatus { color: #c4b5fd; min-height: 24px; }
+
+    .msg {
+      background: #1e293b; padding: 12px;
+      border-radius: 15px; margin: 9px 0; max-width: 85%;
+    }
+
+    .msg.me { background: #7c3aed; margin-left: auto; }
+
+    #profilePic {
+      display: none; width: 110px; height: 110px;
+      border-radius: 50%; object-fit: cover; margin: auto;
+    }
+  </style>
 </head>
+
 <body>
-<header><div class="logo">🪐 Orbit X</div><div>
-<button class="iconBtn" onclick="showPage('search')">🔍</button>
-<button class="iconBtn" onclick="showPage('settings')">⚙️</button>
-<button class="iconBtn" id="bell">🔔<span id="dot">1</span></button>
-</div></header>
-<div id="toast"></div>
-<div id="viewer" onclick="this.style.display='none'"></div>
-<input type="file" id="storyFile" accept="image/*" style="display:none" onchange="uploadStory(event)">
 
-<div id="authGate"><div class="gateBox">
-<h1>🪐 Orbit X</h1><p>Sign in to enter your orbit</p>
-<input id="gateEmail" type="email" placeholder="Email">
-<input id="gatePassword" type="password" placeholder="Password">
-<button class="btn" id="gateSignIn">Sign In</button>
-<button class="btn btn2" id="gateSignUp">Create Account</button>
-<p id="gateStatus">Loading...</p>
-</div></div>
+  <!-- HEADER -->
+  <header>
+    <div class="logo">🪐 Orbit X</div>
+    <div>
+      <button class="iconBtn" onclick="showPage('search')">🔍</button>
+      <button class="iconBtn" onclick="showPage('settings')">⚙️</button>
+      <button class="iconBtn" onclick="toast('🔔 Welcome to Orbit X!')">🔔</button>
+    </div>
+  </header>
 
-<main id="home" class="page active">
-<div id="stories"></div>
-<div class="card"><h2>Create Post</h2>
-<textarea id="postText" placeholder="What's happening in your orbit?"></textarea>
-<label>📸 Add picture to post</label>
-<input type="file" id="postImage" accept="image/*" onchange="previewPost(event)">
-<img id="postPreview"><p id="postStatus"></p>
-<button class="btn" onclick="createPost()">Post 🚀</button></div>
-<div id="feed"></div>
-</main>
+  <div id="toast"></div>
+  <input type="file" id="storyFile" accept="image/*" style="display:none" onchange="uploadStory(event)">
 
-<main id="search" class="page"><h2>🔍 Search</h2><div class="card">
-<input id="searchInput" placeholder="Search people, posts, videos, market..." oninput="searchNova()">
-<div id="searchResults"><p>Type to search 🔍 Example: dance</p></div></div></main>
+  <!-- LOGIN -->
+  <div id="authGate">
+    <div class="gateBox">
+      <h1>🪐 Orbit X</h1>
+      <p>Sign in to enter your orbit</p>
+      <input id="gateEmail" type="email" placeholder="Email">
+      <input id="gatePassword" type="password" placeholder="Password">
+      <button class="btn center" id="gateSignIn">Sign In</button>
+      <button class="btn btn2 center" id="gateSignUp">Create Account</button>
+      <p id="gateStatus">Loading...</p>
+    </div>
+  </div>
 
-<main id="friends" class="page"><h2>👥 Friends</h2><div class="card"><div id="friendsList"></div></div></main>
+  <!-- HOME -->
+  <main id="home" class="page active">
+    <div id="stories"></div>
 
-<main id="reelz" class="page"><h2>🎞️ Reels</h2>
-<div class="card"><input id="reelTitle" placeholder="Video title, example: Funny dance">
-<input type="file" id="reelFile" accept="video/*">
-<button class="btn" onclick="uploadReel()">Upload Video</button><p id="uploadStatus"></p></div>
-<div id="myVideos"></div></main>
+    <div class="card">
+      <h3>Create Post</h3>
+      <textarea id="postText" placeholder="What's happening in your orbit?"></textarea>
+      <input type="file" accept="image/*" onchange="previewPost(event)">
+      <img id="postPreview" class="postImg" style="display:none">
+      <button class="btn center" onclick="createPost()">Post 🚀</button>
+    </div>
 
-<main id="market" class="page"><h2>🛍️ Market</h2>
-<div class="card"><h3>Sell something</h3>
-<input id="itemName" placeholder="Item name"><input id="itemPrice" placeholder="Price, example GH₵ 50">
-<label>📸 Picture of the item</label>
-<input type="file" accept="image/*" onchange="previewItem(event)"><img id="itemPreview">
-<button class="btn" onclick="addItem()">Add to Market</button></div>
-<div id="marketList"></div></main>
+    <div id="feed"></div>
+  </main>
 
-<main id="chat" class="page"><h2>💬 Chat</h2><div class="card">
-<div id="msgs"></div>
-<input id="chatInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMsg()">
-<button class="btn" onclick="sendMsg()">Send</button></div></main>
+  <!-- SEARCH -->
+  <main id="search" class="page">
+    <h2>🔍 Search</h2>
+    <div class="card">
+      <input id="searchInput" placeholder="Search people..." oninput="searchNova()">
+      <div id="searchResults"></div>
+    </div>
+  </main>
 
-<main id="profile" class="page"><h2>👨‍🚀 Profile</h2>
-<div class="card" style="text-align:center">
-<img id="profilePic"><div style="font-size:70px">👨‍🚀</div>
-<h2 id="displayName">Commander</h2><p id="displayBio"></p>
-<input type="file" accept="image/*" onchange="showPic(event)">
-<input id="name" placeholder="Your name"><textarea id="bio" placeholder="Your bio"></textarea>
-<button class="btn" onclick="saveProfile()">Save Profile</button>
-<button class="btn btn2" onclick="showPage('settings')">⚙️ Settings</button>
-</div></main>
+  <!-- FRIENDS -->
+  <main id="friends" class="page">
+    <h2>👥 Friends</h2>
+    <div class="card"><div id="friendsList">Loading...</div></div>
+  </main>
 
-<main id="settings" class="page"><h2>⚙️ Settings</h2><div class="card">
-<input id="setName" placeholder="New name"><input id="setBio" placeholder="New bio">
-<button class="btn" onclick="saveSettings()">Save ✅</button>
-<button class="btn btn2" onclick="auth.signOut()">🚪 Logout</button>
-<button class="btn" style="background:red" onclick="deleteAccount()">Delete Account</button>
-<p id="setStatus"></p></div></main>
+  <!-- MARKET -->
+  <main id="market" class="page">
+    <h2>🛍️ Market</h2>
+    <div class="card">
+      <input id="itemName" placeholder="Item name">
+      <input id="itemPrice" placeholder="Price GH₵ 50">
+      <input type="file" accept="image/*" onchange="previewItem(event)">
+      <button class="btn center" onclick="addItem()">Add to Market</button>
+    </div>
+    <div id="marketList"></div>
+  </main>
 
-<nav>
-<button onclick="showPage('home')">🏠<br>Home</button>
-<button onclick="showPage('friends')">👥<br>Friends</button>
-<button onclick="showPage('reelz')">🎞️<br>Reels</button>
-<button onclick="showPage('market')">🛍️<br>Market</button>
-<button onclick="showPage('chat')">💬<br>Chat</button>
-<button onclick="showPage('profile')">👨‍🚀<br>Profile</button>
-</nav>
+  <!-- CHAT -->
+  <main id="chat" class="page">
+    <h2>💬 Chat</h2>
+    <div class="card">
+      <div id="msgs"></div>
+      <input id="chatInput" placeholder="Write a message...">
+      <button class="btn center" onclick="sendMsg()">Send</button>
+    </div>
+  </main>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-firebase.initializeApp({
-apiKey:"AIzaSyD5hjmubjjnRN4X0khRJefeBAJzfFEZSlM",
-authDomain:"nova-orbit-d89f0.firebaseapp.com",
-projectId:"nova-orbit-d89f0",
-storageBucket:"nova-orbit-d89f0.firebasestorage.app",
-messagingSenderId:"908117744691",
-appId:"1:908117744691:web:e790e10dda1c1d83529746"
-});
-const auth=firebase.auth(),db=firebase.firestore();
-let currentUser=null,myName="Commander",myPhoto="",postImgData="",itemImgData="";
-let allUsers=[],allPosts=[],allItems=[],allReels=[];
-let hidden=JSON.parse(localStorage.getItem("hidden")||"[]");
-const $=id=>document.getElementById(id);
-function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function toast(t){let x=$("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",3000)}
-function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");window.scrollTo(0,0)}
-function compress(file,maxW,cb){let img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{let s=Math.min(1,maxW/img.width),c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);cb(c.toDataURL("image/jpeg",0.72))};img.src=url}
-auth.onAuthStateChanged(async user=>{
-currentUser=user;
-if(!user){$("authGate").style.display="flex";$("gateStatus").textContent="Please sign in";return}
-$("authGate").style.display="none";
-let ref=db.collection("users").doc(user.uid),snap=await ref.get();
-if(!snap.exists){await ref.set({name:user.email.split("@")[0],email:user.email,bio:"Exploring Orbit X 🪐",photo:"",createdAt:Date.now()});snap=await ref.get()}
-let d=snap.data();myName=d.name||"Commander";myPhoto=d.photo||"";
-$("displayName").textContent=myName;$("displayBio").textContent=d.bio||"";
-$("name").value=myName;$("bio").value=d.bio||"";
-if(myPhoto){$("profilePic").src=myPhoto;$("profilePic").style.display="block"}
-loadStories();loadFeed();loadFriends();loadReels();loadMarket();loadChat();
-});
-$("gateSignIn").onclick=async()=>{try{$("gateStatus").textContent="Signing in...";await auth.signInWithEmailAndPassword($("gateEmail").value.trim(),$("gatePassword").value)}catch(e){$("gateStatus").textContent=e.message}};
-$("gateSignUp").onclick=async()=>{try{$("gateStatus").textContent="Creating account...";await auth.createUserWithEmailAndPassword($("gateEmail").value.trim(),$("gatePassword").value)}catch(e){$("gateStatus").textContent=e.message}};
-$("bell").onclick=()=>{$("dot").style.display="none";toast("🔔 Welcome to Orbit X!")};
-function saveProfile(){myName=$("name").value.trim()||myName;let bio=$("bio").value;$("displayName").textContent=myName;$("displayBio").textContent=bio;db.collection("users").doc(currentUser.uid).set({name:myName,bio:bio,photo:myPhoto},{merge:true});toast("Profile saved ✅")}
-async function saveSettings(){let n=$("setName").value.trim(),b=$("setBio").value.trim();if(!n&&!b){$("setStatus").textContent="Write name or bio";return}if(n){myName=n;$("name").value=n}if(b)$("bio").value=b;saveProfile();$("setStatus").textContent="Saved ✅"}
-async function deleteAccount(){if(!confirm("Delete account forever?"))return;try{await db.collection("users").doc(currentUser.uid).delete();await currentUser.delete()}catch(e){alert("Sign out, sign in again, then delete")}}
-function showPic(e){let f=e.target.files[0];if(f)compress(f,400,data=>{myPhoto=data;$("profilePic").src=data;$("profilePic").style.display="block";saveProfile()})}
-function btns(type,id,uid,name){return `<div class="postBtns"><button onclick="hideItem('${id}')">🙈 Hide</button><button onclick="reportItem('${type}','${id}','${esc(name)}')">🚩 Report</button>${uid===currentUser.uid?`<button onclick="deleteItem('${type}','${id}')">🗑️ Delete</button>`:""}</div>`}
-function hideItem(id){hidden.push(id);localStorage.setItem("hidden",JSON.stringify(hidden));toast("Hidden 🙈");setTimeout(()=>location.reload(),700)}
-async function deleteItem(type,id){if(!confirm("Delete forever?"))return;await db.collection(type).doc(id).delete();toast("Deleted 🗑️")}
-async function reportItem(type,id,owner){let r=prompt("Why report?");if(!r)return;await db.collection("reports").add({type:type,itemId:id,owner:owner,reason:r,reportedBy:myName,uid:currentUser.uid,createdAt:Date.now()});toast("Reported 🚩");hideItem(id)}
-function previewPost(e){let f=e.target.files[0];if(f)compress(f,900,data=>{postImgData=data;$("postPreview").src=data;$("postPreview").style.display="block";$("postStatus").textContent="Picture ready ✅"})}
-function previewItem(e){let f=e.target.files[0];if(f)compress(f,900,data=>{itemImgData=data;$("itemPreview").src=data;$("itemPreview").style.display="block"})}
-async function createPost(){let text=$("postText").value.trim();if(!text&&!postImgData)return toast("Write something or add picture");await db.collection("posts").add({text:text,image:postImgData,name:myName,photo:myPhoto,uid:currentUser.uid,likes:0,likedBy:[],createdAt:Date.now()});$("postText").value="";postImgData="";$("postPreview").style.display="none";toast("Posted 🚀")}
-function loadFeed(){db.collection("posts").orderBy("createdAt","desc").onSnapshot(snap=>{allPosts=[];let h="";snap.forEach(doc=>{if(hidden.includes(doc.id))return;let p={id:doc.id,...doc.data()};allPosts.push(p);h+=`<div class="card"><div class="postHead"><div class="avatar">${p.photo?`<img src="${p.photo}">`:"👨‍🚀"}</div><b>${esc(p.name)}</b></div><p>${esc(p.text)}</p>${p.image?`<img class="postImg" src="${p.image}">`:""}<div class="postBtns"><button onclick="likePost('${p.id}')">❤️ ${p.likes||0}</button><button onclick="commentPost('${p.id}')">💬 Comment</button><button onclick="sharePost()">↗️ Share</button></div>${btns("posts",p.id,p.uid,p.name)}<div id="c-${p.id}"></div></div>`;loadComments(p.id)});$("feed").innerHTML=h||"<p>No posts yet</p>"})}
-async function likePost(id){let ref=db.collection("posts").doc(id),p=(await ref.get()).data(),liked=p.likedBy||[];liked=liked.includes(currentUser.uid)?liked.filter(x=>x!==currentUser.uid):[...liked,currentUser.uid];await ref.update({likedBy:liked,likes:liked.length})}
-function loadComments(id){db.collection("posts").doc(id).collection("comments").orderBy("createdAt").onSnapshot(snap=>{let el=$("c-"+id);if(!el)return;let h="";snap.forEach(d=>{let c=d.data();h+=`<p><b>${esc(c.name)}:</b> ${esc(c.text)}</p>`});el.innerHTML=h})}
-async function commentPost(id){let t=prompt("Write comment");if(t)await db.collection("posts").doc(id).collection("comments").add({text:t,name:myName,uid:currentUser.uid,createdAt:Date.now()})}
-function sharePost(){if(navigator.share)navigator.share({title:"Orbit X",url:location.href});else{navigator.clipboard.writeText(location.href);toast("Link copied 🔗")}}
-function loadStories(){db.collection("stories").orderBy("createdAt","desc").onSnapshot(snap=>{let h=`<div class="storyCard" onclick="$('storyFile').click()"><div class="storyInfo"><div class="mini">${myPhoto?`<img src="${myPhoto}">`:"👨‍🚀"}</div></div><div class="bigPlus">+</div><div class="storyName">Your Story</div></div>`;snap.forEach(doc=>{let s=doc.data();if(Date.now()-s.createdAt>86400000)return;h+=`<div class="storyCard" onclick="viewStory('${doc.id}')">${s.image?`<img class="storyImg" src="${s.image}">`:""}<div class="storyInfo"><div class="mini">${s.photo?`<img src="${s.photo}">`:"👨‍🚀"}</div></div><div class="storyName" style="margin-top:110px">${esc(s.name)}</div></div>`});$("stories").innerHTML=h})}
-function uploadStory(e){let f=e.target.files[0];if(f)compress(f,800,async data=>{await db.collection("stories").add({image:data,name:myName,photo:myPhoto,uid:currentUser.uid,createdAt:Date.now()});toast("Story posted ✅")})}
-async function viewStory(id){let s=(await db.collection("stories").doc(id).get()).data();$("viewer").innerHTML=`<img src="${s.image}"><p>${esc(s.name)}</p><p>Tap to close</p>`;$("viewer").style.display="flex"}
-function loadFriends(){db.collection("users").onSnapshot(snap=>{allUsers=[];let h="";snap.forEach(doc=>{let u={id:doc.id,...doc.data()};allUsers.push(u);if(doc.id===currentUser.uid)return;h+=`<div class="postHead" style="margin:14px 0"><div class="avatar">${u.photo?`<img src="${u.photo}">`:"👨‍🚀"}</div><div><b>${esc(u.name)}</b><br><small>${esc(u.bio||"")}</small></div></div>`});$("friendsList").innerHTML=h||"<p>No friends yet 🚀</p>"})}
-function loadReels(){db.collection("reels").orderBy("createdAt","desc").onSnapshot(snap=>{allReels=[];let h="";snap.forEach(doc=>{if(hidden.includes(doc.id))return;let r={id:doc.id,...doc.data()};allReels.push(r);h+=`<div class="card" id="reel-${r.id}">${r.video?`<video src="${r.video}" controls loop></video>`:"<p>🎞️ Video too big to play</p>"}<p><b>${esc(r.title||"Reel")}</b><br><small>by ${esc(r.name)}</small></p>${btns("reels",r.id,r.uid,r.name)}</div>`});$("myVideos").innerHTML=h||"<p>No videos yet</p>"})}
-function uploadReel(){let title=$("reelTitle").value.trim(),f=$("reelFile").files[0];if(!title||!f){$("uploadStatus").textContent="Write title and choose video";return}$("uploadStatus").textContent="Uploading...";if(f.size>700000){db.collection("reels").add({title:title,tags:title.toLowerCase(),video:"",name:myName,uid:currentUser.uid,createdAt:Date.now()}).then(()=>$("uploadStatus").textContent="Title saved ✅ Use video under 700KB");return}let rd=new FileReader();rd.onload=async()=>{await db.collection("reels").add({title:title,tags:title.toLowerCase(),video:rd.result,name:myName,uid:currentUser.uid,createdAt:Date.now()});$("uploadStatus").textContent="Posted ✅ Search: "+title};rd.readAsDataURL(f)}
-function openReel(id){showPage("reelz");setTimeout(()=>{let e=$("reel-"+id);if(e){e.scrollIntoView({behavior:"smooth"});let v=e.querySelector("video");if(v)v.play()}},300)}
-async function addItem(){let name=$("itemName").value.trim(),price=$("itemPrice").value.trim();if(!name||!price)return toast("Write item and price");await db.collection("market").add({name:name,price:price,image:itemImgData,seller:myName,uid:currentUser.uid,createdAt:Date.now()});$("itemName").value="";$("itemPrice").value="";itemImgData="";$("itemPreview").style.display="none";toast("Added 🛍️")}
-function loadMarket(){db.collection("market").orderBy("createdAt","desc").onSnapshot(snap=>{allItems=[];let h="";snap.forEach(doc=>{if(hidden.includes(doc.id))return;let i={id:doc.id,...doc.data()};allItems.push(i);h+=`<div class="card">${i.image?`<img class="postImg" src="${i.image}">`:""}<h3>${esc(i.name)}</h3><p><b>${esc(i.price)}</b></p><p>Seller: ${esc(i.seller)}</p>${btns("market",i.id,i.uid,i.seller)}</div>`});$("marketList").innerHTML=h||"<p>No items yet</p>"})}
-function loadChat(){db.collection("chat").orderBy("createdAt").limitToLast(50).onSnapshot(snap=>{let h="";snap.forEach(doc=>{if(hidden.includes(doc.id))return;let m={id:doc.id,...doc.data()};h+=`<div class="msg ${m.uid===currentUser.uid?"me":""}"><b>${esc(m.name)}:</b> ${esc(m.text||"")}<br><small onclick="hideItem('${m.id}')">🙈 Hide</small> <small onclick="reportItem('chat','${m.id}','${esc(m.name)}')">🚩 Report</small>${m.uid===currentUser.uid?` <small onclick="deleteItem('chat','${m.id}')">🗑️ Delete</small>`:""}</div>`});$("msgs").innerHTML=h||"<p>No messages yet</p>"})}
-async function sendMsg(){let t=$("chatInput").value.trim();if(!t)return;$("chatInput").value="";await db.collection("chat").add({text:t,name:myName,uid:currentUser.uid,createdAt:Date.now()})}
-function searchNova(){let q=$("searchInput").value.trim().toLowerCase().replace("#",""),box=$("searchResults");if(!q){box.innerHTML="<p>Type to search 🔍</p>";return}let h="";
-allReels.forEach(r=>{if((r.tags||r.title||"").toLowerCase().includes(q)||(r.name||"").toLowerCase().includes(q))h+=`<div class="card" onclick="openReel('${r.id}')">🎞️ <b>${esc(r.title)}</b><br><small>by ${esc(r.name)} - tap to watch</small></div>`});
-allUsers.forEach(u=>{if((u.name||"").toLowerCase().i
+  <!-- PROFILE -->
+  <main id="profile" class="page">
+    <h2>👨‍🚀 Profile</h2>
+    <div class="card" style="text-align:center">
+      <img id="profilePic">
+      <div style="font-size:70px">👨‍🚀</div>
+      <h2 id="displayName">Commander</h2>
+      <p id="displayBio"></p>
+      <input type="file" accept="image/*" onchange="showPic(event)">
+      <input id="name" placeholder="Your name">
+      <textarea id="bio" placeholder="Your bio"></textarea>
+      <button class="btn center" onclick="saveProfile()">Save Profile</button>
+    </div>
+  </main>
+
+  <!-- SETTINGS -->
+  <main id="settings" class="page">
+    <h2>⚙️ Settings</h2>
+    <div class="card">
+      <button class="btn btn2" onclick="showPage('profile')">👨‍🚀 Edit Profile</button>
+      <button class="btn btn2" onclick="document.body.classList.toggle('light');toast('Theme changed 🎨')">🌙 / ☀️ Dark / Light Mode</button>
+      <button class="btn btn2" onclick="changePassword()">🔑 Change Password</button>
+      <button class="btn btn2" onclick="alert('Terms: Be kind. No nudity, abuse, scam or spam.')">📜 Terms</button>
+      <button class="btn btn2" onclick="alert('Privacy: We collect email, posts and messages to run Orbit X. We do not sell your data.')">🔒 Privacy Policy</button>
+      <button class="btn btn2" onclick="showPage('home')">🏠 Back Home</button>
+      <button class="btn center" onclick="auth.signOut()">🚪 Sign Out</button>
+      <button class="btn red center" onclick="deleteAccount()">🗑️ Delete Account</button>
+    </div>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav>
+    <button onclick="showPage('home')">🏠<br>Home</button>
+    <button onclick="showPage('friends')">👥<br>Friends</button>
+    <button onclick="showPage('market')">🛍️<br>Market</button>
+    <button onclick="showPage('chat')">💬<br>Chat</button>
+    <button onclick="showPage('profile')">👨‍🚀<br>Profile</button>
+  </nav>
+
+  <!-- FIREBASE -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    firebase.initializeApp({
+      apiKey: "AIzaSyD5hjmubjjnRN4X0khRJefeBAJzfFEZSlM",
+      authDomain: "nova-orbit-d89f0.firebaseapp.com",
+      projectId: "nova-orbit-d89f0",
+      storageBucket: "nova-orbit-d89f0.firebasestorage.app",
+      messagingSenderId: "908117744691",
+      appId: "1:908117744691:web:e790e10dda1c1d83529746"
+    });
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let currentUser = null;
+    let myName = "Commander";
+    let myPhoto = "";
+    let postImgData = "";
+    let itemImgData = "";
+    let allUsers = [];
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function toast(t) {
+      let x = document.getElementById("toast");
+      x.textContent = t;
+      x.style.display = "block";
+      setTimeout(() => x.style.display = "none", 3000);
+    }
+
+    function showPage(id) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      scrollTo(0, 0);
+    }
+
+    function compress(file, w, cb) {
+      let img = new Image();
+      let u = URL.createObjectURL(file);
+      img.onload = () => {
+        let s = Math.min(1, w / img.width);
+        let c = document.createElement("canvas");
+        c.width = img.width * s;
+        c.height = img.height * s;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL("image/jpeg", .72));
+      };
+      img.src = u;
+    }
+
+    async function changePassword() {
+      let p = prompt("New password, at least 6 characters");
+      if (!p) return;
+      try {
+        await currentUser.updatePassword(p);
+        toast("Password changed ✅");
+      } catch (e) {
+        alert("Sign out, sign in again, then change. " + e.message);
+      }
+    }
+
+    async function deleteAccount() {
+      if (!confirm("Delete account forever?")) return;
+      try {
+        await db.collection("users").doc(currentUser.uid).delete();
+        await currentUser.delete();
+      } catch (e) {
+        alert("Sign out, sign in again, then delete. " + e.message);
+      }
+    }
+
+    auth.onAuthStateChanged(async user => {
+      currentUser = user;
+
+      if (!user) {
+        authGate.style.display = "flex";
+        gateStatus.textContent = "Please sign in";
+        return;
+      }
+
+      authGate.style.display = "none";
+
+      let ref = db.collection("users").doc(user.uid);
+      let snap = await ref.get();
+
+      if (!snap.exists) {
+        await ref.set({
+          name: user.email.split("@")[0],
+          email: user.email,
+          bio: "Exploring Orbit X 🪐",
+          photo: "",
+          createdAt: Date.now()
+        });
+        snap = await ref.get();
+      }
+
+      let d = snap.data();
+      myName = d.name || "Commander";
+      myPhoto = d.photo || "";
+
+      displayName.textContent = myName;
+      displayBio.textContent = d.bio || "";
+      name.value = myName;
+      bio.value = d.bio || "";
+
+      if (myPhoto) {
+        profilePic.src = myPhoto;
+        profilePic.style.display = "block";
+      }
+
+      loadStories();
+      loadFeed();
+      loadFriends();
+      loadMarket();
+      loadChat();
+    });
+
+    gateSignIn.onclick = async () => {
+      try {
+        gateStatus.textContent = "Signing in...";
+        await auth.signInWithEmailAndPassword(gateEmail.value.trim(), gatePassword.value);
+      } catch (e) {
+        gateStatus.textContent = e.message;
+      }
+    };
+
+    gateSignUp.onclick = async () => {
+      try {
+        gateStatus.textContent = "Creating account...";
+        await auth.createUserWithEmailAndPassword(gateEmail.value.trim(), gatePassword.value);
+      } catch (e) {
+        gateStatus.textContent = e.message;
+      }
+    };
+
+    function saveProfile() {
+      myName = name.value.trim() || myName;
+      displayName.textContent = myName;
+      displayBio.textContent = bio.value;
+      db.collection("users").doc(currentUser.uid).set(
+        { name: myName, bio: bio.value, photo: myPhoto },
+        { merge: true }
+      );
+      toast("Profile saved ✅");
+    }
+
+    function showPic(e) {
+      let f = e.target.files[0];
+      if (f) compress(f, 400, d => {
+        myPhoto = d;
+        profilePic.src = d;
+        profilePic.style.display = "block";
+        saveProfile();
+      });
+    }
+
+    function previewPost(e) {
+      let f = e.target.files[0];
+      if (f) compress(f, 900, d => {
+        postImgData = d;
+        postPreview.src = d;
+        postPreview.style.display = "block";
+      });
+    }
+
+    function previewItem(e) {
+      let f = e.target.files[0];
+      if (f) compress(f, 900, d => itemImgData = d);
+    }
+
+    async function createPost() {
+      let t = postText.value.trim();
+      if (!t && !postImgData) return toast("Write something");
+
+      await db.collection("posts").add({
+        text: t, image: postImgData, name: myName, photo: myPhoto,
+        uid: currentUser.uid, likes: 0, likedBy: [], createdAt: Date.now()
+      });
+
+      postText.value = "";
+      postImgData = "";
+      postPreview.style.display = "none";
+      toast("Posted 🚀");
+    }
+
+    function loadFeed() {
+      db.collection("posts").orderBy("createdAt", "desc").onSnapshot(s => {
+        let h = "";
+        s.forEach(doc => {
+          let p = doc.data();
+          h += `<div class="card">
+            <div class="postHead">
+              <div class="avatar">${p.photo ? `<img src="${p.photo}">` : "👨‍🚀"}</div>
+              <b>${esc(p.name)}</b>
+            </div>
+            <p>${esc(p.text)}</p>
+            ${p.image ? `<img class="postImg" src="${p.image}">` : ""}
+            <div class="postBtns">
+              <button onclick="likePost('${doc.id}')">❤️ ${p.likes || 0}</button>
+              <button onclick="commentPost('${doc.id}')">💬 Comment</button>
+            </div>
+            <div id="c-${doc.id}"></div>
+          </div>`;
+          loadComments(doc.id);
+        });
+        feed.innerHTML = h || "<p>No posts yet</p>";
+      });
+    }
+
+    async function likePost(id) {
+      let r = db.collection("posts").doc(id);
+      let p = (await r.get()).data();
+      let l = p.likedBy || [];
+      l = l.includes(currentUser.uid)
+        ? l.filter(x => x !== currentUser.uid)
+        : [...l, currentUser.uid];
+      await r.update({ likedBy: l, likes: l.length });
+    }
+
+    function loadComments(id) {
+      db.collection("posts").doc(id).collection("comments")
+        .orderBy("createdAt").onSnapshot(s => {
+          let el = document.getElementById("c-" + id);
+          if (!el) return;
+          let h = "";
+          s.forEach(d => h += `<p><b>${esc(d.data().name)}:</b> ${esc(d.data().text)}</p>`);
+          el.innerHTML = h;
+        });
+    }
+
+    async function commentPost(id) {
+      let t = prompt("Write comment");
+      if (t) await db.collection("posts").doc(id).collection("comments").add({
+        text: t, name: myName, uid: currentUser.uid, createdAt: Date.now()
+      });
+    }
+
+    function loadStories() {
+      db.collection("stories").orderBy("createdAt", "desc").onSnapshot(s => {
+        let h = `<div class="storyCard" onclick="storyFile.click()">
+          <div class="mini">${myPhoto ? `<img src="${myPhoto}">` : "👨‍🚀"}</div>
+          <div style="font-size:48px">➕</div>
+          <b>Your Story</b>
+        </div>`;
+
+        s.forEach(doc => {
+          let x = doc.data();
+          if (Date.now() - x.createdAt < 86400000) {
+            h += `<div class="storyCard">
+              ${x.image ? `<img class="bg" src="${x.image}">` : ""}
+              <div class="mini">${x.photo ? `<img src="${x.photo}">` : "👨‍🚀"}</div>
+              <b style="position:relative;z-index:2">${esc(x.name)}</b>
+            </div>`;
+          }
+        });
+
+        stories.innerHTML = h;
+      });
+    }
+
+    function uploadStory(e) {
+      let f = e.target.files[0];
+      if (f) compress(f, 800, async d => {
+        await db.collection("stories").add({
+          image: d, name: myName, photo: myPhoto,
+          uid: currentUser.uid, createdAt: Date.now()
+        });
+        toast("Story posted ✅");
+      });
+    }
+
+    function loadFriends() {
+      db.collection("users").onSnapshot(s => {
+        allUsers = [];
+        let h = "";
+        s.forEach(doc => {
+          let u = doc.data();
+          allUsers.push(u);
+          if (doc.id !== currentUser.uid) {
+            h += `<div class="postHead" style="margin:12px 0">
+              <div class="avatar">${u.photo ? `<img src="${u.photo}">` : "👨‍🚀"}</div>
+              <div><b>${esc(u.name)}</b><br><small>${esc(u.bio || "")}</small></div>
+            </div>`;
+          }
+        });
+        friendsList.innerHTML = h || "No friends yet";
+      });
+    }
+
+    function searchNova() {
+      let q = searchInput.value.toLowerCase();
+      searchResults.innerHTML = allUsers
+        .filter(u => (u.name || "").toLowerCase().includes(q))
+        .map(u => `<p>👨‍🚀 <b>${esc(u.name)}</b></p>`)
+        .join("") || "No result";
+    }
+
+    async function addItem() {
+      if (!itemName.value || !itemPrice.value) return toast("Write name and price");
+      await db.collection("market").add({
+        name: itemName.value, price: itemPrice.value, image: itemImgData,
+        seller: myName, uid: currentUser.uid, createdAt: Date.now()
+      });
+      toast("Added 🛍️");
+    }
+
+    function loadMarket() {
+      db.collection("market").orderBy("createdAt", "desc").onSnapshot(s => {
+        let h = "";
+        s.forEach(doc => {
+          let i = doc.data();
+          h += `<div class="card">
+            ${i.image ? `<img class="postImg" src="${i.image}">` : "🛍️"}
+            <h3>${esc(i.name)}</h3>
+            <b>${esc(i.price)}</b>
+            <p>Seller: ${esc(i.seller)}</p>
+          </div>`;
+        });
+        marketList.innerHTML = h || "No items yet";
+      });
+    }
+
+    function loadChat() {
+      db.collection("chat").orderBy("createdAt").limitToLast(50).onSnapshot(s => {
+        let h = "";
+        s.forEach(doc => {
+          let m = doc.data();
+          h += `<div class="msg ${m.uid === currentUser.uid ? "me" : ""}">
+            <b>${esc(m.name)}:</b> ${esc(m.text)}
+          </div>`;
+        });
+        msgs.innerHTML = h || "No messages yet";
+      });
+    }
+
+    async function sendMsg() {
+      let t = chatInput.value.trim();
+      if (!t) return;
+      chatInput.value = "";
+      await db.collection("chat").add({
+        text: t, name: myName, uid: currentUser.uid, createdAt: Date.now()
+      });
+    }
+  </script>
+
+</body>
+</html>
